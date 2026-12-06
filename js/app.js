@@ -18,7 +18,7 @@ const OBJETO = {
     tipo: 'modelo',
     color: '#e5383b',
     tamano: 2,
-    modelo: 'models/objeto.glb'
+    modelo: 'models/stitch.glb'
 };
 /* ===================================================== */
 
