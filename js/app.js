@@ -17,7 +17,7 @@ const RADIO_METROS = 20;   // el objeto solo se muestra dentro de este radio
 const OBJETO = {
     tipo: 'modelo',
     color: '#e5383b',
-    tamano: 2,
+    tamano: 0.5,
     modelo: 'models/stitch.glb'
 };
 /* ===================================================== */
