@@ -4,11 +4,22 @@
    línea con los números → se copia "latitud, longitud")
    ===================================================== */
 const OBJETIVO = {
-    latitud: -18.288344,
-    longitud: -66.840314
+    latitud: -18.288560,
+    longitud: -66.840217
 };
-const RADIO_METROS = 20;   // el cubo solo se muestra dentro de este radio
-const TAMANO_CUBO = 2;     // lado del cubo en metros
+const RADIO_METROS = 20;   // el objeto solo se muestra dentro de este radio
+
+/* OBJETO que va a aparecer:
+   tipo   → 'cubo', 'esfera', 'cilindro', 'cono' o 'modelo'
+   color  → cualquier color CSS (se ignora si el tipo es 'modelo')
+   tamano → tamaño aproximado en metros
+   modelo → ruta del archivo .glb (solo se usa si tipo es 'modelo') */
+const OBJETO = {
+    tipo: 'modelo',
+    color: '#e5383b',
+    tamano: 2,
+    modelo: 'models/objeto.glb'
+};
 /* ===================================================== */
 
 const el = (id) => document.getElementById(id);
@@ -86,6 +97,25 @@ async function iniciar() {
     iniciarGPS();
 }
 
+/* ---------- Atributos del objeto según la configuración ---------- */
+function atributosObjeto() {
+    const t = OBJETO.tamano;
+    const comunes = `id="cubo" visible="false" position="0 1.5 0" scale="${t} ${t} ${t}" ` +
+        `animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"`;
+
+    if (OBJETO.tipo === 'modelo') {
+        return `${comunes} gltf-model="url(${OBJETO.modelo})"`;
+    }
+    const formas = {
+        cubo:     'primitive: box; width: 1; height: 1; depth: 1',
+        esfera:   'primitive: sphere; radius: 0.5',
+        cilindro: 'primitive: cylinder; radius: 0.5; height: 1',
+        cono:     'primitive: cone; radius-bottom: 0.5; radius-top: 0; height: 1'
+    };
+    const forma = formas[OBJETO.tipo] || formas.cubo;
+    return `${comunes} geometry="${forma}" material="color: ${OBJETO.color}"`;
+}
+
 /* ---------- Escena A-Frame + AR.js (location-based) ---------- */
 function crearEscena() {
     el('escena-contenedor').innerHTML = `
@@ -100,15 +130,9 @@ function crearEscena() {
                 gps-new-camera="gpsMinDistance: 2; positionMinAccuracy: 50">
             </a-camera>
 
-            <a-box
-                id="cubo"
-                visible="false"
-                material="color: #e5383b"
-                position="0 1.5 0"
-                scale="${TAMANO_CUBO} ${TAMANO_CUBO} ${TAMANO_CUBO}"
-                animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+            <a-entity ${atributosObjeto()}
                 gps-new-entity-place="latitude: ${OBJETIVO.latitud}; longitude: ${OBJETIVO.longitud}">
-            </a-box>
+            </a-entity>
         </a-scene>`;
 }
 
